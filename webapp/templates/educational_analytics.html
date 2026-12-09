@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Educational Analytics - {{ transcription['auto_title'] or transcription['original_filename'] }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/view.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/user@example.com/dist/chart.umd.min.js"></script>
+    <style>
+        /* Educational Analytics Specific Styles */
+        .analytics-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .analytics-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .analytics-title {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .analytics-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .analysis-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-button {
+            padding: 0.875rem 1.5rem;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-button:hover {
+            border-color: #4f46e5;
+            transform: translateY(-2px);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border-color: #4f46e5;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .analysis-section {
+            display: none;
+        }
+
+        .analysis-section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .insight-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+        }
+
+        .insight-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .insight-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .insight-icon {
+            font-size: 2rem;
+        }
+
+        .insight-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .insight-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #4f46e5;
+            margin-bottom: 0.5rem;
+        }
+
+        .insight-label {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+
+        .interpretation-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid #f59e0b;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+
+        .interpretation-title {
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .interpretation-text {
+            color: #78350f;
+            line-height: 1.6;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        canvas {
+            max-height: 400px;
+        }
+
+        .question-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .question-item {
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid #4f46e5;
+        }
+
+        .question-type-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        .badge-recall {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-reasoning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-inquiry {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-time {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #4f46e5;
+            min-width: 60px;
+        }
+
+        .emotion-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .emotion-excitement { background: #fef3c7; color: #92400e; }
+        .emotion-confusion { background: #fee2e2; color: #991b1b; }
+        .emotion-engagement { background: #d1fae5; color: #065f46; }
+        .emotion-confidence { background: #dbeafe; color: #1e40af; }
+        .emotion-curiosity { background: #e0e7ff; color: #3730a3; }
+        .emotion-frustration { background: #fce7f3; color: #9f1239; }
+
+        .student-participation-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+        }
+
+        .speaker-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .participation-details {
+            flex: 1;
+        }
+
+        .participation-name {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.25rem;
+        }
+
+        .participation-stats {
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .participation-bar {
+            width: 200px;
+            height: 24px;
+            background: #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .participation-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            transition: width 0.5s;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #64748b;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .analytics-container {
+                padding: 1rem;
+            }
+
+            .analysis-tabs {
+                flex-direction: column;
+            }
+
+            .insights-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .participation-bar {
+                width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>READS AI</h1>
+            </div>
+            <div class="nav-menu">
+                <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                <a href="{{ url_for('view_transcription', transcription_id=transcription['id']) }}" class="nav-link">Transcript</a>
+                <a href="#" class="nav-link active">Analytics</a>
+                <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="analytics-container">
+        <!-- Header -->
+        <div class="analytics-header">
+            <h1 class="analytics-title">📊 Educational Analytics</h1>
+            <p class="analytics-subtitle">{{ transcription['auto_title'] or transcription['original_filename'] }}</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="analysis-tabs">
+            <button class="tab-button active" data-tab="talk-ratio">
+                🎤 Talk Ratio
+            </button>
+            <button class="tab-button" data-tab="questions">
+                ❓ Questions
+            </button>
+            <button class="tab-button" data-tab="emotions">
+                😊 Emotions
+            </button>
+            <button class="tab-button" data-tab="discourse">
+                💬 Discourse
+            </button>
+            <button class="tab-button" data-tab="participation">
+                👥 Participation
+            </button>
+        </div>
+
+        {% if educational_data %}
+
+        <!-- Section 1: Talk Ratio Analysis -->
+        <div id="talk-ratio" class="analysis-section active">
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">👨‍🏫</span>
+                        <h3 class="insight-title">Teacher Talk</h3>
+                    </div>
+                    <div class="insight-value">{{ educational_data.talk_ratio.teacher_ratio }}%</div>
+                    <div class="insight-label">{{ educational_data.talk_ratio.teacher_turns }} turns, {{ educational_data.talk_ratio.teacher_words }} words</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">👨‍🎓</span>
+                        <h3 class="insight-title">Student Talk</h3>
+                    </div>
+                    <div class="insight-value">{{ educational_data.talk_ratio.student_ratio }}%</div>
+                    <div class="insight-label">{{ educational_data.talk_ratio.student_turns }} turns, {{ educational_data.talk_ratio.student_words }} words</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">⏱️</span>
+                        <h3 class="insight-title">Turn Duration</h3>
+                    </div>
+                    <div class="insight-value">{{ educational_data.talk_ratio.avg_turn_duration }}</div>
+                    <div class="insight-label">seconds per turn</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Teacher vs Student Talk Distribution</h3>
+                <canvas id="talkRatioPieChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Talk Time Over Time (30-second windows)</h3>
+                <canvas id="talkTimelineChart"></canvas>
+            </div>
+
+            <div class="interpretation-box">
+                <div class="interpretation-title">
+                    💡 Interpretation
+                </div>
+                <p class="interpretation-text">
+                    {{ educational_data.talk_ratio.interpretation }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Section 2: Question Analysis -->
+        <div id="questions" class="analysis-section">
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">❓</span>
+                        <h3 class="insight-title">Total Questions</h3>
+                    </div>
+                    <div class="insight-value">{{ educational_data.question_analysis.total_questions }}</div>
+                    <div class="insight-label">asked during session</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">🧠</span>
+                        <h3 class="insight-title">Cognitive Level</h3>
+                    </div>
+                    <div class="insight-value" style="font-size: 2rem;">{{ educational_data.question_analysis.cognitive_level }}</div>
+                    <div class="insight-label">cognitive demand</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Question Type Distribution</h3>
+                <canvas id="questionDistributionChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Cognitive Demand Breakdown</h3>
+                <canvas id="cognitiveRadarChart"></canvas>
+            </div>
+
+            <div class="interpretation-box">
+                <div class="interpretation-title">
+                    💡 Interpretation
+                </div>
+                <p class="interpretation-text">
+                    {{ educational_data.question_analysis.interpretation }}
+                </p>
+            </div>
+
+            <!-- Example Questions -->
+            <div class="chart-container">
+                <h3 class="chart-title">Sample Questions by Type</h3>
+                <div class="question-list">
+                    {% for q_type in ['recall', 'reasoning', 'open_inquiry'] %}
+                        {% if educational_data.question_analysis.questions_by_type[q_type] %}
+                            <h4 style="margin-top: 1.5rem; margin-bottom: 1rem; color: #1e293b;">
+                                {{ q_type.replace('_', ' ').title() }} Questions
+                            </h4>
+                            {% for question in educational_data.question_analysis.questions_by_type[q_type][:5] %}
+                                <div class="question-item">
+                                    <span class="question-type-badge badge-{{ q_type.split('_')[0] }}">
+                                        {{ q_type.replace('_', ' ').upper() }}
+                                    </span>
+                                    <span class="timeline-time">{{ question.timestamp }}</span>
+                                    <p style="margin-top: 0.5rem; color: #1e293b;">{{ question.text }}</p>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Emotion Analysis -->
+        <div id="emotions" class="analysis-section">
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">😊</span>
+                        <h3 class="insight-title">Positive Emotions</h3>
+                    </div>
+                    <div class="insight-value">{{ educational_data.sentiment_flow.overall_sentiment.positive }}</div>
+                    <div class="insight-label">occurrences</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">😐</span>
+                        <h3 class="insight-title">Neutral Tone</h3>
+                    </div>
+                    <div class="insight-value">{{ educational_data.sentiment_flow.overall_sentiment.neutral }}</div>
+                    <div class="insight-label">occurrences</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">😟</span>
+                        <h3 class="insight-title">Negative Emotions</h3>
+                    </div>
+                    <div class="insight-value">{{ educational_data.sentiment_flow.overall_sentiment.negative }}</div>
+                    <div class="insight-label">occurrences</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Emotional Flow Over Time</h3>
+                <canvas id="emotionTimelineChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Teacher vs Student Emotions</h3>
+                <canvas id="emotionComparisonChart"></canvas>
+            </div>
+
+            <div class="interpretation-box">
+                <div class="interpretation-title">
+                    💡 Emotional Arc
+                </div>
+                <p class="interpretation-text">
+                    <strong>{{ educational_data.sentiment_flow.emotional_arc }}</strong><br>
+                    {{ educational_data.sentiment_flow.interpretation }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Section 4: Discourse Moves -->
+        <div id="discourse" class="analysis-section">
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">💬</span>
+                        <h3 class="insight-title">Total Moves</h3>
+                    </div>
+                    <div class="insight-value">{{ educational_data.discourse_moves.total_moves }}</div>
+                    <div class="insight-label">discourse moves identified</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">🔄</span>
+                        <h3 class="insight-title">Teaching Sequences</h3>
+                    </div>
+                    <div class="insight-value">{{ educational_data.discourse_moves.common_sequences|length }}</div>
+                    <div class="insight-label">unique patterns found</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Discourse Move Distribution</h3>
+                <canvas id="discourseMoveChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Common Interaction Sequences</h3>
+                <div style="max-height: 400px; overflow-y: auto;">
+                    {% for sequence in educational_data.discourse_moves.common_sequences %}
+                        <div class="timeline-item">
+                            <span style="font-weight: 700; color: #4f46e5; min-width: 40px;">{{ sequence.count }}×</span>
+                            <span style="flex: 1; color: #1e293b;">{{ sequence.pattern }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="interpretation-box">
+                <div class="interpretation-title">
+                    💡 Interpretation
+                </div>
+                <p class="interpretation-text">
+                    {{ educational_data.discourse_moves.interpretation }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Section 5: Participation & Equity -->
+        <div id="participation" class="analysis-section">
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">👥</span>
+                        <h3 class="insight-title">Students</h3>
+                    </div>
+                    <div class="insight-value">{{ educational_data.participation_equity.num_students }}</div>
+                    <div class="insight-label">participating students</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">⚖️</span>
+                        <h3 class="insight-title">Equity Score</h3>
+                    </div>
+                    <div class="insight-value">{{ educational_data.participation_equity.equity_score }}</div>
+                    <div class="insight-label">out of 100 (higher is more equal)</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-header">
+                        <span class="insight-icon">📊</span>
+                        <h3 class="insight-title">Gini Coefficient</h3>
+                    </div>
+                    <div class="insight-value">{{ educational_data.participation_equity.gini_coefficient }}</div>
+                    <div class="insight-label">inequality measure (0 = equal)</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Speaking Time by Student</h3>
+                <canvas id="participationBarChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Participation Heatmap (Time Distribution)</h3>
+                <canvas id="participationHeatmap"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Individual Student Details</h3>
+                {% for student in educational_data.participation_equity.students %}
+                    <div class="student-participation-item">
+                        <div class="speaker-avatar" style="background: {{ ['#4f46e5', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'][loop.index0 % 5] }};">
+                            {{ loop.index }}
+                        </div>
+                        <div class="participation-details">
+                            <div class="participation-name">{{ student.speaker }}</div>
+                            <div class="participation-stats">
+                                {{ student.turns }} turns • {{ student.words }} words • {{ student.time }}s total
+                            </div>
+                        </div>
+                        <div class="participation-bar">
+                            <div class="participation-fill" style="width: {{ student.time_share }}%"></div>
+                        </div>
+                        <span style="font-weight: 600; color: #4f46e5; min-width: 60px; text-align: right;">
+                            {{ student.time_share }}%
+                        </span>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="interpretation-box">
+                <div class="interpretation-title">
+                    💡 Interpretation
+                </div>
+                <p class="interpretation-text">
+                    {{ educational_data.participation_equity.interpretation }}
+                </p>
+            </div>
+        </div>
+
+        {% else %}
+        <!-- No Educational Data -->
+        <div class="empty-state">
+            <div class="empty-icon">📊</div>
+            <h3>No Educational Analytics Available</h3>
+            <p>This transcription does not have speaker diarization enabled, which is required for educational analysis.</p>
+            <p style="margin-top: 1rem;">To get educational analytics, re-transcribe with speaker diarization enabled and specify teacher/student roles.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.dataset.tab;
+                
+                // Update active states
+                document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.analysis-section').forEach(s => s.classList.remove('active'));
+                
+                button.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        {% if educational_data %}
+        const chartColors = {
+            primary: '#4f46e5',
+            secondary: '#7c3aed',
+            success: '#10b981',
+            warning: '#f59e0b',
+            danger: '#ef4444',
+            info: '#0ea5e9',
+            purple: '#8b5cf6'
+        };
+
+        // Chart 1: Talk Ratio Pie Chart
+        new Chart(document.getElementById('talkRatioPieChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Teacher', 'Student'],
+                datasets: [{
+                    data: [
+                        {{ educational_data.talk_ratio.teacher_ratio }},
+                        {{ educational_data.talk_ratio.student_ratio }}
+                    ],
+                    backgroundColor: [chartColors.primary, chartColors.success],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { font: { size: 14 }, padding: 20 }
+                    }
+                }
+            }
+        });
+
+        // Chart 2: Talk Timeline
+        new Chart(document.getElementById('talkTimelineChart'), {
+            type: 'bar',
+            data: {
+                labels: {{ educational_data.talk_ratio.timeline | map(attribute='time') | map('int') | list | tojson }},
+                datasets: [
+                    {
+                        label: 'Teacher',
+                        data: {{ educational_data.talk_ratio.timeline | map(attribute='teacher') | list | tojson }},
+                        backgroundColor: chartColors.primary,
+                        stack: 'stack0'
+                    },
+                    {
+                        label: 'Student',
+                        data: {{ educational_data.talk_ratio.timeline | map(attribute='student') | list | tojson }},
+                        backgroundColor: chartColors.success,
+                        stack: 'stack0'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: { 
+                        stacked: true,
+                        title: { display: true, text: 'Time (seconds)' }
+                    },
+                    y: { 
+                        stacked: true,
+                        title: { display: true, text: 'Duration (seconds)' }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // Chart 3: Question Distribution
+        new Chart(document.getElementById('questionDistributionChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Recall', 'Reasoning', 'Open Inquiry'],
+                datasets: [{
+                    label: 'Questions',
+                    data: [
+                        {{ educational_data.question_analysis.distribution.recall }},
+                        {{ educational_data.question_analysis.distribution.reasoning }},
+                        {{ educational_data.question_analysis.distribution.open_inquiry }}
+                    ],
+                    backgroundColor: [chartColors.danger, chartColors.warning, chartColors.success],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Number of Questions' }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // Chart 4: Cognitive Radar
+        new Chart(document.getElementById('cognitiveRadarChart'), {
+            type: 'radar',
+            data: {
+                labels: ['Recall', 'Reasoning', 'Open Inquiry'],
+                datasets: [{
+                    label: 'Cognitive Demand',
+                    data: [
+                        {{ educational_data.question_analysis.percentages.recall }},
+                        {{ educational_data.question_analysis.percentages.reasoning }},
+                        {{ educational_data.question_analysis.percentages.open_inquiry }}
+                    ],
+                    backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                    borderColor: chartColors.primary,
+                    borderWidth: 2,
+                    pointBackgroundColor: chartColors.primary
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: { stepSize: 20 }
+                    }
+                }
+            }
+        });
+
+        // Chart 5: Emotion Timeline
+        const emotionTimeline = {{ educational_data.sentiment_flow.timeline | tojson }};
+        const emotionColors = {
+            excitement: '#f59e0b',
+            confusion: '#ef4444',
+            curiosity: '#8b5cf6',
+            engagement: '#10b981',
+            confidence: '#0ea5e9',
+            frustration: '#f43f5e'
+        };
+        
+        const emotionDatasets = {};
+        emotionTimeline.forEach(item => {
+            Object.keys(item.emotions).forEach(emotion => {
+                if (!emotionDatasets[emotion]) {
+                    emotionDatasets[emotion] = [];
+                }
+            });
+        });
+
+        Object.keys(emotionDatasets).forEach(emotion => {
+            emotionDatasets[emotion] = emotionTimeline.map(item => item.emotions[emotion] || 0);
+        });
+
+        new Chart(document.getElementById('emotionTimelineChart'), {
+            type: 'line',
+            data: {
+                labels: emotionTimeline.map(item => item.time),
+                datasets: Object.keys(emotionDatasets).map(emotion => ({
+                    label: emotion.charAt(0).toUpperCase() + emotion.slice(1),
+                    data: emotionDatasets[emotion],
+                    borderColor: emotionColors[emotion] || chartColors.primary,
+                    backgroundColor: (emotionColors[emotion] || chartColors.primary) + '33',
+                    fill: true,
+                    tension: 0.4
+                }))
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: { title: { display: true, text: 'Time (seconds)' } },
+                    y: { 
+                        beginAtZero: true,
+                        title: { display: true, text: 'Frequency' }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // Chart 6: Emotion Comparison
+        const teacherEmotions = {{ educational_data.sentiment_flow.teacher_emotions | tojson }};
+        const studentEmotions = {{ educational_data.sentiment_flow.student_emotions | tojson }};
+        const allEmotions = [...new Set([...Object.keys(teacherEmotions), ...Object.keys(studentEmotions)])];
+
+        new Chart(document.getElementById('emotionComparisonChart'), {
+            type: 'bar',
+            data: {
+                labels: allEmotions.map(e => e.charAt(0).toUpperCase() + e.slice(1)),
+                datasets: [
+                    {
+                        label: 'Teacher',
+                        data: allEmotions.map(e => teacherEmotions[e] || 0),
+                        backgroundColor: chartColors.primary
+                    },
+                    {
+                        label: 'Students',
+                        data: allEmotions.map(e => studentEmotions[e] || 0),
+                        backgroundColor: chartColors.success
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        title: { display: true, text: 'Frequency' }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // Chart 7: Discourse Moves
+        const discourseMoves = {{ educational_data.discourse_moves.move_counts | tojson }};
+        new Chart(document.getElementById('discourseMoveChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(discourseMoves).map(m => m.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())),
+                datasets: [{
+                    label: 'Frequency',
+                    data: Object.values(discourseMoves),
+                    backgroundColor: chartColors.purple,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // Chart 8: Participation Bar
+        const students = {{ educational_data.participation_equity.students | tojson }};
+        new Chart(document.getElementById('participationBarChart'), {
+            type: 'bar',
+            data: {
+                labels: students.map(s => s.speaker),
+                datasets: [{
+                    label: 'Speaking Time (seconds)',
+                    data: students.map(s => s.time),
+                    backgroundColor: chartColors.primary,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        title: { display: true, text: 'Time (seconds)' }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // Chart 9: Participation Heatmap
+        {% if educational_data.participation_equity.heatmap and educational_data.participation_equity.heatmap|length > 0 %}
+        const heatmapData = {{ educational_data.participation_equity.heatmap | tojson }};
+        const heatmapDatasets = heatmapData.map((studentData, idx) => ({
+            label: studentData.speaker,
+            data: studentData.values,
+            backgroundColor: [chartColors.primary, chartColors.warning, chartColors.success, chartColors.danger, chartColors.purple][idx % 5],
+            stack: 'stack0'
+        }));
+
+        new Chart(document.getElementById('participationHeatmap'), {
+            type: 'bar',
+            data: {
+                labels: Array.from({length: 20}, (_, i) => `T${i+1}`),
+                datasets: heatmapDatasets
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: { 
+                        stacked: true,
+                        title: { display: true, text: 'Time Segment' }
+                    },
+                    y: { 
+                        stacked: true,
+                        title: { display: true, text: 'Speaking Time' }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+        {% endif %}
+        {% endif %}
+    </script>
+</body>
+</html>

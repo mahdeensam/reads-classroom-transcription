@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.pyc
+.DS_Store
+uploads/
+outputs/
+database/
+*.wav
+*.WAV
+*.mp3
+*.MP3
+*.db

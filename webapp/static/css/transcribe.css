@@ -1,0 +1,501 @@
+.upload-section {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.card h2 {
+    margin-bottom: 2rem;
+    color: var(--text);
+    font-size: 1.75rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.file-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: var(--bg);
+}
+
+.file-label:hover {
+    border-color: var(--primary); /* Crimson hover border */
+    background: #f1f5f9;
+}
+
+.file-label svg {
+    color: var(--primary); /* Crimson icon */
+    margin-bottom: 1rem;
+}
+
+#fileName {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+}
+
+.file-hint {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+#fileInput {
+    display: none;
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.form-group label:not(.checkbox-label):not(.file-label) {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+select {
+    width: 100%;
+    padding: 0.875rem;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-size: 1rem;
+    background: white;
+    cursor: pointer;
+    transition: border-color 0.3s;
+}
+
+select:focus {
+    outline: none;
+    border-color: var(--primary); /* Crimson focus border */
+}
+
+.checkbox-section {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: var(--bg);
+    border-radius: 8px;
+}
+
+.checkbox-section h3 {
+    margin-bottom: 1rem;
+    font-size: 1.125rem;
+    color: var(--text);
+}
+
+.checkbox-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: start;
+    gap: 1rem;
+    cursor: pointer;
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+.checkbox-label:hover {
+    box-shadow: var(--shadow);
+}
+
+.checkbox-label input[type="checkbox"] {
+    display: none;
+}
+
+.checkbox-custom {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkbox-custom {
+    background: var(--primary); /* Crimson checkbox fill */
+    border-color: var(--primary); /* Crimson checkbox border */
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkbox-custom::after {
+    content: "✓";
+    color: white;
+    font-weight: bold;
+}
+
+.checkbox-text {
+    flex: 1;
+}
+
+.checkbox-text strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--text);
+}
+
+.checkbox-text small {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.ai-section {
+    border: 2px solid var(--primary); /* Crimson border */
+    /* Updated gradient for AI section to use primary color */
+    background: linear-gradient(135deg, rgba(153, 0, 0, 0.05) 0%, rgba(128, 0, 0, 0.05) 100%);
+}
+
+.ai-features-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.ai-feature-item {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    padding: 0.5rem;
+    background: white;
+    border-radius: 6px;
+}
+
+.btn-large {
+    width: 100%;
+    padding: 1.125rem 2rem;
+    font-size: 1.125rem;
+}
+
+.file-info {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+}
+
+.file-info p {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Progress Section */
+.progress-section {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.progress-container {
+    margin-bottom: 3rem;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 16px;
+    background: var(--bg);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.progress-fill {
+    height: 100%;
+    /* Updated gradient to use crimson tones */
+    background: linear-gradient(90deg, var(--primary), var(--primary-dark, #800000));
+    border-radius: 8px;
+    transition: width 0.3s;
+    width: 0%;
+}
+
+.progress-text {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary); /* Crimson text */
+    margin-bottom: 0.5rem;
+}
+
+.status-text {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 1.125rem;
+}
+
+.processing-stages {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 3rem;
+}
+
+.stage-item {
+    text-align: center;
+    opacity: 0.3;
+    transition: opacity 0.3s;
+}
+
+.stage-item.active {
+    opacity: 1;
+}
+
+.stage-icon {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+}
+
+.stage-text {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+    .file-label {
+        padding: 2rem 1rem;
+    }
+
+    .ai-features-list {
+        grid-template-columns: 1fr;
+    }
+
+    .processing-stages {
+        flex-direction: column;
+        gap: 2rem;
+    }
+}
+/* ========================================
+   ENHANCED PROGRESS BAR STYLES
+   ======================================== */
+
+/* Detailed Stage Breakdown */
+.stage-breakdown {
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: var(--bg);
+    border-radius: 12px;
+    border: 2px solid var(--border);
+}
+
+.stage-breakdown-item {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid var(--border);
+    transition: all 0.3s ease;
+}
+
+.stage-breakdown-item:last-child {
+    margin-bottom: 0;
+}
+
+.stage-breakdown-item.active {
+    border-left-color: var(--primary); /* Crimson active border */
+    /* Adjusted box shadow color for crimson theme */
+    box-shadow: 0 2px 8px rgba(153, 0, 0, 0.1); 
+    transform: translateX(4px);
+}
+
+.stage-breakdown-item.completed {
+    border-left-color: var(--success);
+    opacity: 0.7;
+}
+
+.stage-breakdown-item.pending {
+    opacity: 0.5;
+}
+
+.stage-breakdown-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.stage-breakdown-icon {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.stage-breakdown-label {
+    flex: 1;
+    font-weight: 600;
+    color: var(--text);
+    font-size: 0.875rem;
+}
+
+.stage-breakdown-percent {
+    font-weight: 700;
+    color: var(--primary); /* Crimson percentage text */
+    font-size: 1rem;
+    min-width: 45px;
+    text-align: right;
+}
+
+.stage-breakdown-item.completed .stage-breakdown-percent {
+    color: var(--success);
+}
+
+.stage-breakdown-item.pending .stage-breakdown-percent {
+    color: var(--text-secondary);
+}
+
+.stage-breakdown-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.stage-breakdown-fill {
+    height: 100%;
+    /* Updated gradient to use crimson tones */
+    background: linear-gradient(90deg, var(--primary), var(--primary-dark, #800000));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.stage-breakdown-item.completed .stage-breakdown-fill {
+    background: var(--success);
+}
+
+.stage-breakdown-item.pending .stage-breakdown-fill {
+    background: var(--border);
+}
+
+/* Enhanced main progress bar */
+.progress-bar {
+    position: relative;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.progress-fill {
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent
+    );
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* Enhanced stage indicators */
+.stage-item {
+    position: relative;
+}
+
+.stage-item.completed {
+    opacity: 0.6;
+}
+
+.stage-item.completed .stage-icon::after {
+    content: '✓';
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--success);
+    color: white;
+    font-size: 0.75rem;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+}
+
+/* Pulse animation for active stages */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.7;
+        transform: scale(1.05);
+    }
+}
+
+.stage-breakdown-item.active .stage-breakdown-icon {
+    animation: pulse 2s infinite;
+}
+
+.stage-item.active {
+    animation: pulse 2s infinite;
+}
+
+/* Progress text enhancement */
+.progress-text {
+    /* Adjusted text shadow color for crimson theme */
+    text-shadow: 0 2px 4px rgba(153, 0, 0, 0.2);
+}
+
+.status-text {
+    font-weight: 500;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .stage-breakdown {
+        padding: 1rem;
+    }
+    
+    .stage-breakdown-item {
+        padding: 0.75rem;
+    }
+    
+    .stage-breakdown-header {
+        gap: 0.5rem;
+    }
+    
+    .stage-breakdown-label {
+        font-size: 0.8rem;
+    }
+    
+    .stage-breakdown-percent {
+        font-size: 0.875rem;
+    }
+}
